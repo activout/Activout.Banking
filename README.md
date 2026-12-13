@@ -77,7 +77,31 @@ bank --help
 
 Push a tag such as `v0.2.0` (or `v0.2.0-rc.1` for a prerelease). The Publish workflow tests and packs with that
 version, attests build provenance, pushes both packages to NuGet.org via trusted publishing and creates the GitHub
-release with self-contained `bank` executables for Windows, macOS and Linux. Verify a package with `gh attestation verify <file>.nupkg -R activout/Activout.Banking`.
+release with self-contained `bank` executables for Windows, macOS and Linux.
+
+## Verifying packages
+
+NuGet.org signs every package it serves, and each package also has a
+[build provenance attestation](https://docs.github.com/actions/security-for-github-actions/using-artifact-attestations)
+that links it to this repository, workflow and commit.
+
+Check the NuGet.org signature first:
+
+```bash
+curl -fLo package.nupkg https://api.nuget.org/v3-flatcontainer/activout.banking/0.2.0/activout.banking.0.2.0.nupkg
+dotnet nuget verify package.nupkg --all -v normal
+```
+
+Then check the attestation. NuGet.org's signature is a file added to the package, which changes its hash, so remove
+that file first:
+
+```bash
+zip -d package.nupkg .signature.p7s
+gh attestation verify package.nupkg -R activout/Activout.Banking
+```
+
+The `.nupkg` files on the [GitHub releases](https://github.com/activout/Activout.Banking/releases) don't have that signature, so
+`gh attestation verify` works on them as they are.
 
 ## Licence
 
