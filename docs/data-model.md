@@ -75,5 +75,7 @@ pending and booked items.
 excludes `--from`/`--to`. Rows are ordered by booking date, value date and local ID. CSV is UTF-8 without BOM, follows
 RFC 4180 quoting and uses CRLF line endings. Its columns are:
 `account, booking_date, value_date, amount, currency, status, counterparty, description, reference, entry_reference,
-transaction_id, local_id`. JSON gives amounts as strings to keep them exact. There is no running balance; balances come
-only from `bank balances`, which fetches them live from the bank. An export is not an official bank statement.
+transaction_id, local_id, balance_after`. JSON gives amounts as strings to keep them exact. `balance_after` is the balance
+the bank reported with the transaction, read from the raw JSON; it is empty when the bank reports none and is never
+calculated. Current balances come from `bank balances`, which fetches them live from the bank. An export is not an
+official bank statement.

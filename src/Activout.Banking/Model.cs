@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using Activout.Banking.Archive;
 
@@ -54,7 +55,10 @@ public sealed record Account(
         row.OtherIdentification, row.Currency, row.Name, row.Details, row.Product, row.ProviderUid != null);
 }
 
-/// <summary>A booked transaction from the archive. Amounts are signed: negative for debits.</summary>
+/// <summary>
+/// A booked transaction from the archive. Amounts are signed: negative for debits. <c>BalanceAfter</c> is the balance
+/// the bank reported with the transaction, or null when it reported none; it is never calculated.
+/// </summary>
 public sealed record ArchivedTransaction(
     long Id,
     string Account,
@@ -67,12 +71,27 @@ public sealed record ArchivedTransaction(
     string? Description,
     string? Reference,
     string? EntryReference,
-    string? TransactionId)
+    string? TransactionId,
+    [property: JsonNumberHandling(JsonNumberHandling.WriteAsString)] decimal? BalanceAfter = null)
 {
     internal static ArchivedTransaction From(TransactionRow row, string account) => new(row.Id, account,
         BankArchive.ParseDate(row.BookingDate ?? row.ValueDate ?? row.TransactionDate), BankArchive.ParseDate(row.ValueDate),
         decimal.Parse(row.Amount, NumberStyles.Number, CultureInfo.InvariantCulture), row.Currency, row.Status,
-        row.Counterparty, row.Description, row.Reference, row.EntryReference, row.TransactionId);
+        row.Counterparty, row.Description, row.Reference, row.EntryReference, row.TransactionId,
+        ParseBalanceAfter(row.RawJson));
+
+    // Read from the raw JSON, so transactions archived by earlier versions have it too.
+    private static decimal? ParseBalanceAfter(string rawJson)
+    {
+        using var document = JsonDocument.Parse(rawJson);
+        return document.RootElement.TryGetProperty("balance_after_transaction", out var balance) &&
+               balance.ValueKind == JsonValueKind.Object &&
+               balance.TryGetProperty("amount", out var amount) &&
+               amount.ValueKind == JsonValueKind.String &&
+               decimal.TryParse(amount.GetString(), NumberStyles.Number, CultureInfo.InvariantCulture, out var value)
+            ? value
+            : null;
+    }
 }
 
 /// <summary>Inclusive calendar date range.</summary>

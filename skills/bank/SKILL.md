@@ -44,7 +44,8 @@ bank transactions activout:operating --from 2026-09-01 --to 2026-09-30 --json
 - Dates are booking dates; both bounds are inclusive. `--month YYYY-MM` excludes `--from`/`--to`. With no range, the
   whole archive is returned.
 - Each transaction has `id`, `account`, `booking_date`, `value_date`, `amount`, `currency`, `status` (always `BOOK`),
-  `counterparty`, `description`, `reference`, `entry_reference` and `transaction_id`.
+  `counterparty`, `description`, `reference`, `entry_reference`, `transaction_id` and
+  `balance_after` (the balance the bank reported after the transaction; missing or null if it reported none).
 - **`amount` is a signed decimal string**: negative means money out, positive money in. Parse it as a decimal (not a
   float) when summing.
 - Only booked transactions are archived; pending card purchases are not.
@@ -77,8 +78,8 @@ bank export personal:2 --from 2026-01-01 --to 2026-06-30 --format json
 ```
 
 CSV is UTF-8 with columns `account, booking_date, value_date, amount, currency, status, counterparty, description,
-reference, entry_reference, transaction_id, local_id`. An export is the user's own archive, not an official bank
-statement.
+reference, entry_reference, transaction_id, local_id, balance_after`. An export is the user's own archive, not an
+official bank statement.
 
 ## Online commands (ask first)
 
