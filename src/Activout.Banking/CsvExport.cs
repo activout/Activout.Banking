@@ -8,7 +8,7 @@ public static class CsvExport
     public static readonly string[] Columns =
     [
         "account", "booking_date", "value_date", "amount", "currency", "status", "counterparty", "description",
-        "reference", "entry_reference", "transaction_id", "local_id",
+        "reference", "entry_reference", "transaction_id", "local_id", "balance_after",
     ];
 
     public static void Write(TextWriter writer, IEnumerable<ArchivedTransaction> transactions)
@@ -20,7 +20,7 @@ public static class CsvExport
             [
                 t.Account, Date(t.BookingDate), Date(t.ValueDate), t.Amount.ToString(CultureInfo.InvariantCulture),
                 t.Currency, t.Status, t.Counterparty, t.Description, t.Reference, t.EntryReference, t.TransactionId,
-                t.Id.ToString(CultureInfo.InvariantCulture),
+                t.Id.ToString(CultureInfo.InvariantCulture), t.BalanceAfter?.ToString(CultureInfo.InvariantCulture),
             ]);
         }
     }

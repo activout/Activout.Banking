@@ -334,7 +334,8 @@ internal sealed class App
         var command = new Command("export", """
             Export archived booked transactions (offline) as UTF-8 CSV or JSON. Not an official bank statement.
             CSV columns: account, booking_date, value_date, amount, currency, status, counterparty, description,
-            reference, entry_reference, transaction_id, local_id. Amounts are signed invariant decimals.
+            reference, entry_reference, transaction_id, local_id, balance_after. Amounts are signed invariant decimals.
+            balance_after is the balance the bank reported after the transaction, empty if it reported none.
             Examples:
               bank export business:operating --month 2026-09 --format csv
               bank export business:operating --month 2026-09 --format json -o september.json

@@ -63,7 +63,8 @@ public class CliTests : IDisposable
     private const string SeptemberPage = """
         {"transactions":[
           {"entry_reference":"r1","transaction_amount":{"amount":"1234.50","currency":"SEK"},"credit_debit_indicator":"DBIT",
-           "status":"BOOK","booking_date":"2026-09-10","remittance_information":["Invoice 7, \"rush\"","line two"]},
+           "status":"BOOK","booking_date":"2026-09-10",
+           "balance_after_transaction":{"amount":"5000.25","currency":"SEK"},"remittance_information":["Invoice 7, \"rush\"","line two"]},
           {"entry_reference":"r2","transaction_amount":{"amount":"99.00","currency":"SEK"},"credit_debit_indicator":"CRDT",
            "status":"BOOK","booking_date":"2026-08-31"},
           {"entry_reference":"p1","transaction_amount":{"amount":"5.00","currency":"SEK"},"credit_debit_indicator":"DBIT",
@@ -84,8 +85,8 @@ public class CliTests : IDisposable
         Assert.Contains("Synchronising business:operating", sync.Stderr);
         Assert.Equal(0, export.ExitCode);
         Assert.Equal(
-            "account,booking_date,value_date,amount,currency,status,counterparty,description,reference,entry_reference,transaction_id,local_id\r\n" +
-            "business:operating,2026-09-10,,-1234.50,SEK,BOOK,,\"Invoice 7, \"\"rush\"\" | line two\",,r1,,1\r\n",
+            "account,booking_date,value_date,amount,currency,status,counterparty,description,reference,entry_reference,transaction_id,local_id,balance_after\r\n" +
+            "business:operating,2026-09-10,,-1234.50,SEK,BOOK,,\"Invoice 7, \"\"rush\"\" | line two\",,r1,,1,5000.25\r\n",
             export.Stdout);
         Assert.Equal("", export.Stderr);
     }
@@ -106,6 +107,8 @@ public class CliTests : IDisposable
         Assert.Equal(2, transactions.GetArrayLength());
         Assert.Equal("2026-08-31", transactions[0].GetProperty("booking_date").GetString());
         Assert.Equal("-1234.50", transactions[1].GetProperty("amount").GetString());
+        Assert.Equal("5000.25", transactions[1].GetProperty("balance_after").GetString());
+        Assert.False(transactions[0].TryGetProperty("balance_after", out var none) && none.ValueKind != JsonValueKind.Null);
         Assert.Equal("business", JsonDocument.Parse(status.Stdout).RootElement[0]
             .GetProperty("connection").GetProperty("name").GetString());
     }
